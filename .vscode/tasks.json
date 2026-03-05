@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "mpiRanks",
+      "type": "promptString",
+      "description": "Number of MPI ranks",
+      "default": "4"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Build Problem1 (MS-MPI)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& 'C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\Tools\\Launch-VsDevShell.ps1' -Arch amd64 -HostArch amd64; cl /nologo /EHsc /I\"C:\\Program Files (x86)\\Microsoft SDKs\\MPI\\Include\" \"${workspaceFolder}\\Problem 1\\Problem1.cpp\" /Fe:\"${workspaceFolder}\\Problem 1\\Problem1.exe\" /link /LIBPATH:\"C:\\Program Files (x86)\\Microsoft SDKs\\MPI\\Lib\\x64\" msmpi.lib"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run Problem1 (MS-MPI)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& 'C:\\Program Files\\Microsoft MPI\\Bin\\mpiexec.exe' -n ${input:mpiRanks} \"${workspaceFolder}\\Problem 1\\Problem1.exe\""
+      ],
+      "dependsOn": "Build Problem1 (MS-MPI)",
+      "problemMatcher": []
+    }
+  ]
+}
